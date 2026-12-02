@@ -1,0 +1,29 @@
+services:
+  treasury:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    volumes:
+      - treasury_data:/data
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL}
+      SECRET_KEY: ${SECRET_KEY}
+      CURRENCY: ${CURRENCY:-€}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+      NEXTCLOUD_URL: ${NEXTCLOUD_URL}
+      NEXTCLOUD_USER: ${NEXTCLOUD_USER}
+      NEXTCLOUD_APP_PASSWORD: ${NEXTCLOUD_APP_PASSWORD}
+      RECEIPTS_ROOT: ${RECEIPTS_ROOT:-Treasury/Receipts}
+      FOLDER_PENDING: ${FOLDER_PENDING:-Un-Expensed}
+      FOLDER_APPROVED: ${FOLDER_APPROVED:-Expensed}
+      FOLDER_DENIED: ${FOLDER_DENIED:-Denied}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID}
+      DISCORD_CHANNEL_ID: ${DISCORD_CHANNEL_ID}
+      DISCORD_APPROVER_ROLE_ID: ${DISCORD_APPROVER_ROLE_ID:-}
+
+volumes:
+  treasury_data:
