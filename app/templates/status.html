@@ -1,51 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Receipt #{{ r.id }}{% endblock %}
+{% set labels = {"pending": "Waiting for approval", "approved": "Approved", "denied": "Denied"} %}
 {% block body %}
-<div class="card">
-    {% if new %}
-    <h1>Receipt submitted</h1>
-    <p>It's waiting for approval. {% if dm %}You'll get a Discord DM when it's decided.{% else %}Bookmark this page to
-        check on it later:{% endif %}</p>
-    {% if not dm %}<p><label for="status-link">Receipt status link</label><input id="status-link" type="text"
-                                                                                 value="{{ link }}" readonly
-                                                                                 onclick="this.select()"></p>{% endif %}
-    {% else %}
-    <h1>Receipt #{{ r.id }}</h1>
-    {% endif %}
-    <table>
-        <tr>
-            <th>Status</th>
-            <td class="status-{{ r.status }}">{{ {"pending": "Waiting for approval", "approved": "Approved", "denied":
-                "Denied"}[r.status] }}{% if r.decided_by %} by {{ r.decided_by }}{% endif %}
-            </td>
-        </tr>
-        {% if r.decision_note %}
-        <tr>
-            <th>Reason</th>
-            <td>{{ r.decision_note }}</td>
-        </tr>
-        {% endif %}
-        <tr>
-            <th>Date of purchase</th>
-            <td>{{ r.purchase_date }}</td>
-        </tr>
-        <tr>
-            <th>Amount</th>
-            <td>{{ currency }}{{ r.amount }}</td>
-        </tr>
-        <tr>
-            <th>Paid by</th>
-            <td>{{ r.paid_by }}</td>
-        </tr>
-        <tr>
-            <th>For</th>
-            <td>{{ r.description }}</td>
-        </tr>
-        <tr>
-            <th>Proof of payment</th>
-            <td>{{ "Attached" if r.proof_path else "None" }}</td>
-        </tr>
-    </table>
-    <a class="btn" href="/">Submit another</a>
+<div class="head">
+    <h1>{% if new %}Claim submitted{% else %}Claim No. {{ r.id }}{% endif %}</h1>
+    <p class="muted">Treasury · claim No. {{ r.id }}</p>
 </div>
+
+<div class="result {{ r.status }}">
+    <p><b class="stamp {{ r.status }}">{{ labels[r.status] }}</b>{% if r.decided_by %} by {{ r.decided_by }}{% endif %}.</p>
+    {% if r.decision_note %}<p>Reason: {{ r.decision_note }}</p>{% endif %}
+    {% if new %}<p>{% if dm %}You'll get a Discord message when it's decided.{% else %}Keep the link below to check on it later.{% endif %}</p>{% endif %}
+</div>
+
+<div class="table-wrap">
+<table class="fields">
+    <tr><th>Date of purchase</th><td class="ink">{{ r.purchase_date|long_date }}</td></tr>
+    <tr><th>Amount</th><td class="ink">{{ currency }}{{ r.amount }}</td></tr>
+    <tr><th>Paid by</th><td class="ink">{{ r.paid_by }}</td></tr>
+    <tr><th>Spent on</th><td class="ink">{{ r.description }}</td></tr>
+    <tr><th>Claim made by</th><td class="ink">{{ r.submitter_name }}</td></tr>
+    <tr><th>Proof of payment</th><td class="ink">{{ "Attached" if r.proof_path else "None" }}</td></tr>
+</table>
+</div>
+
+<section class="end">
+    {% if not dm %}
+    <h2>Link to this claim</h2>
+    <input class="copylink" type="text" value="{{ link }}" readonly onclick="this.select()" aria-label="Link to this claim">
+    {% endif %}
+    <div class="row"><a class="btn primary" href="/">Make another claim</a></div>
+</section>
 {% endblock %}

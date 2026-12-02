@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block body %}
-<div class="card">
-    <h1>{{ title }}</h1>
-    <p>{{ text }}</p>
-    {% if link %}<a class="btn" href="{{ link[0] }}">{{ link[1] }}</a>{% else %}<a class="btn" href="/">Back</a>{% endif
-    %}
-</div>
+<div class="head"><h1>{{ title }}</h1></div>
+<p>{{ text }}</p>
+<section class="end">
+    <div class="row">{% if link %}<a class="btn primary" href="{{ link[0] }}">{{ link[1] }}</a>{% else %}<a class="btn" href="/">Back</a>{% endif %}</div>
+</section>
 {% endblock %}

@@ -1,31 +1,24 @@
 {% extends "base.html" %}
 {% block title %}My receipts{% endblock %}
+{% set labels = {"pending": "Waiting", "approved": "Approved", "denied": "Denied"} %}
 {% block body %}
-<div class="card">
-    <h1>My receipts</h1>
-    {% if rows %}
-    <table>
-        <tr>
-            <th>#</th>
-            <th>Date</th>
-            <th>For</th>
-            <th>Amount</th>
-            <th>Status</th>
-        </tr>
-        {% for r in rows %}
-        <tr>
-            <td class="muted"><a href="/r/{{ r.token }}">{{ r.id }}</a></td>
-            <td>{{ r.purchase_date }}</td>
-            <td>{{ r.description }}</td>
-            <td>{{ currency }}{{ r.amount }}</td>
-            <td class="status-{{ r.status }}">{{ r.status|capitalize }}{% if r.decision_note %}<br><span class="muted">{{ r.decision_note }}</span>{%
-                endif %}
-            </td>
-        </tr>
-        {% endfor %}
-    </table>
-    {% else %}
-    <p class="muted">Nothing submitted yet.</p>
-    {% endif %}
+<div class="head"><h1>My claims</h1><p class="muted">Treasury · {{ user.name }}</p></div>
+{% if rows %}
+<div class="table-wrap">
+<table>
+    <tr><th>No.</th><th>Date</th><th>Spent on</th><th>Amount</th><th>Status</th></tr>
+    {% for r in rows %}
+    <tr>
+        <td><a href="/r/{{ r.token }}">{{ r.id }}</a></td>
+        <td>{{ r.purchase_date|long_date }}</td>
+        <td class="ink">{{ r.description }}</td>
+        <td class="ink">{{ currency }}{{ r.amount }}</td>
+        <td><span class="stamp {{ r.status }}">{{ labels[r.status] }}</span>{% if r.decision_note %}<br><span class="muted">{{ r.decision_note }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+</table>
 </div>
+{% else %}
+<p class="muted">Nothing claimed yet.</p>
+{% endif %}
 {% endblock %}

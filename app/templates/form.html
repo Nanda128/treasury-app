@@ -1,45 +1,56 @@
 {% extends "base.html" %}
-{% block title %}New receipt{% endblock %}
+{% block title %}New claim{% endblock %}
 {% block body %}
-<form class="card" method="post" enctype="multipart/form-data">
-    <h1>Submit a receipt</h1>
-    {% if error %}<p class="error">{{ error }}</p>{% endif %}
-
-    {% if need_code %}
-    <label for="access_code">Access code <span class="hint">Ask the treasurer if you don't have it</span></label>
-    <input type="password" id="access_code" name="access_code" autocomplete="off" required>
-    {% endif %}
-    {% if not user %}
-    <label for="submitter">Your name</label>
-    <input type="text" id="submitter" name="submitter" maxlength="80" value="{{ values.submitter or '' }}" required>
-    {% endif %}
-
-    <div class="row">
-        <div>
-            <label for="purchase_date">Date of purchase</label>
-            <input type="date" id="purchase_date" name="purchase_date" max="{{ today }}"
-                   value="{{ values.purchase_date or today }}" required>
-        </div>
-        <div>
-            <label for="amount">Amount ({{ currency }})</label>
-            <input type="text" id="amount" name="amount" inputmode="decimal" pattern="\d+(\.\d{1,2})?"
-                   placeholder="12.50" value="{{ values.amount or '' }}" required>
-        </div>
+<form method="post" enctype="multipart/form-data">
+    <div class="head">
+        <h1>Claim for Reimbursement</h1>
+        <p class="muted">Fill in the blanks and attach the receipt</p>
     </div>
 
-    <label for="paid_by">Who paid</label>
-    <input type="text" id="paid_by" name="paid_by" maxlength="80"
-           value="{{ values.paid_by or (user.name if user else '') }}" required>
+    <ol>
+        {% if not user %}
+        <li><span class="num">1.</span>
+            <div class="q"><label for="submitter">Claim made by</label>
+                <input type="text" id="submitter" name="submitter" maxlength="80" placeholder="your name"
+                       value="{{ values.submitter or '' }}" required></div>
+        </li>
+        {% endif %}
+        {% set n = 1 if user else 2 %}
+        <li><span class="num">{{ n }}.</span>
+            <div class="q"><label for="purchase_date">The purchase was made on</label>
+                <input type="date" id="purchase_date" name="purchase_date" max="{{ today }}"
+                       value="{{ values.purchase_date or today }}" required>
+                <label for="amount">for {{ currency }}</label><input type="text" class="amount" id="amount"
+                                                                     name="amount" inputmode="decimal"
+                                                                     pattern="\d+(\.\d{1,2})?" placeholder="0.00"
+                                                                     value="{{ values.amount or '' }}" required>,
+                <label for="paid_by">paid by</label>
+                <span style="white-space:nowrap"><input type="text" id="paid_by" name="paid_by" maxlength="80"
+                                                        placeholder="who paid"
+                                                        value="{{ values.paid_by or (user.name if user else '') }}"
+                                                        required>.</span></div>
+        </li>
+        <li><span class="num">{{ n + 1 }}.</span>
+            <div class="q"><label for="description">The money was spent on</label>
+                <textarea id="description" name="description" maxlength="500" placeholder="what it was and why"
+                          required>{{ values.description or '' }}</textarea></div>
+        </li>
+        <li><span class="num">{{ n + 2 }}.</span>
+            <div class="q"><label for="receipt">The receipt is attached.</label> <span class="hint">PDF or photo, up to {{ max_mb }} MB.</span>
+                <input type="file" id="receipt" name="receipt" accept=".pdf,image/*" required></div>
+        </li>
+        <li><span class="num">{{ n + 3 }}.</span>
+            <div class="q"><label for="proof">Proof of payment is attached</label> <span class="hint">(optional, for example a bank statement).</span>
+                <input type="file" id="proof" name="proof" accept=".pdf,image/*"></div>
+        </li>
+    </ol>
 
-    <label for="description">What was it for? <span class="hint">Reason for the payment</span></label>
-    <textarea id="description" name="description" maxlength="500" required>{{ values.description or '' }}</textarea>
-
-    <label for="receipt">Receipt <span class="hint">PDF or photo, up to {{ max_mb }} MB</span></label>
-    <input type="file" id="receipt" name="receipt" accept=".pdf,image/*" required>
-
-    <label for="proof">Proof of payment <span class="hint">Optional, e.g. a bank statement screenshot</span></label>
-    <input type="file" id="proof" name="proof" accept=".pdf,image/*">
-
-    <button type="submit">Submit for approval</button>
+    <section class="end">
+        <p class="muted">The claim goes to the treasurer for approval in Discord.</p>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <div class="row">
+            <button type="submit" class="btn primary">Submit claim</button>
+        </div>
+    </section>
 </form>
 {% endblock %}

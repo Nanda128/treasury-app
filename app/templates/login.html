@@ -1,8 +1,23 @@
 {% extends "base.html" %}
-{% block body %}
-<div class="card">
-  <h1>Submit a receipt</h1>
-  <p>Log in with Discord to submit receipts for reimbursement. You need to be a member of the server.</p>
-  <a class="btn" href="/login">Log in with Discord</a>
-</div>
+{% block title %}Sign in{% endblock %}
+{% block page %}
+<main class="login">
+    {% if auth_mode == "discord" %}
+    <div class="login-card">
+        <h1>Receipt claims</h1>
+        <p class="muted">Treasury</p>
+        <p>Sign in with Discord to claim back money you spent. You need to be a member of the server.</p>
+        <a class="btn primary" href="/login">Sign in with Discord</a>
+    </div>
+    {% else %}
+    <form class="login-card" method="post" action="/unlock" autocomplete="off">
+        <h1>Receipt claims</h1>
+        <p class="muted">Treasury</p>
+        <label for="code">Access code</label>
+        <input id="code" name="code" type="password" required autocomplete="current-password" spellcheck="false" autofocus>
+        <button type="submit" class="btn primary">Sign in</button>
+        <p class="error" role="alert">{{ error or "" }}</p>
+    </form>
+    {% endif %}
+</main>
 {% endblock %}
