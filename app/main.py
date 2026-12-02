@@ -1,6 +1,7 @@
 """Web app: Discord login, receipt upload form, and "my receipts" list."""
 
 import asyncio
+import hmac
 import logging
 import re
 import secrets
@@ -57,13 +58,31 @@ app.add_middleware(
 
 
 def current_user(request: Request) -> dict | None:
-    if config.AUTH_DISABLED:
-        return {"id": "0", "name": "Local Tester"}
+    """The logged-in Discord user (discord mode only)."""
+    if config.AUTH_MODE != "discord":
+        return None
     return request.session.get("user")
+
+
+def can_submit(request: Request) -> bool:
+    if config.AUTH_MODE == "discord":
+        return current_user(request) is not None
+    return True  # code mode checks the code on submit
+
+
+def _code_fingerprint() -> str:
+    # Changing ACCESS_CODE invalidates everyone's remembered code.
+    return hmac.new(config.SECRET_KEY.encode(), config.ACCESS_CODE.encode(), "sha256").hexdigest()[:16]
+
+
+def code_remembered(request: Request) -> bool:
+    return config.AUTH_MODE != "code" or request.session.get("code_ok") == _code_fingerprint()
 
 
 def render(request: Request, name: str, **ctx):
     ctx.setdefault("user", current_user(request))
+    ctx.setdefault("auth_mode", config.AUTH_MODE)
+    ctx.setdefault("need_code", not code_remembered(request))
     ctx.setdefault("currency", config.CURRENCY)
     ctx.setdefault("max_mb", config.MAX_UPLOAD_MB)
     return templates.TemplateResponse(request, name, ctx)
@@ -79,6 +98,8 @@ async def healthz():
 
 @app.get("/login")
 async def login(request: Request):
+    if config.AUTH_MODE != "discord":
+        return RedirectResponse("/", status_code=303)
     state = secrets.token_urlsafe(24)
     request.session["oauth_state"] = state
     params = {
@@ -116,7 +137,8 @@ async def callback(request: Request, code: str = "", state: str = ""):
 
     if not bot.is_ready():
         return render(
-            request, "message.html", title="Starting up", text="The Discord bot isn't connected yet. Try again in a minute."
+            request, "message.html", title="Starting up",
+            text="The Discord bot isn't connected yet. Try again in a minute."
         )
     member = await bot.member(int(profile["id"]))
     if member is None:
@@ -141,34 +163,50 @@ async def logout(request: Request):
 
 @app.get("/", response_class=HTMLResponse)
 async def form(request: Request):
-    if not current_user(request):
+    if not can_submit(request):
         return render(request, "login.html")
     return render(request, "form.html", today=date.today().isoformat(), values={})
 
 
 @app.post("/", response_class=HTMLResponse)
 async def submit(
-    request: Request,
-    purchase_date: str = Form(...),
-    paid_by: str = Form(...),
-    description: str = Form(...),
-    amount: str = Form(...),
-    receipt: UploadFile = File(...),
-    proof: UploadFile | None = File(None),
+        request: Request,
+        purchase_date: str = Form(...),
+        paid_by: str = Form(...),
+        description: str = Form(...),
+        amount: str = Form(...),
+        receipt: UploadFile = File(...),
+        proof: UploadFile | None = File(None),
+        submitter: str = Form(""),
+        access_code: str = Form(""),
 ):
-    user = current_user(request)
-    if not user:
+    if not can_submit(request):
         return RedirectResponse("/", status_code=303)
+    user = current_user(request)
 
     values = {
         "purchase_date": purchase_date,
         "paid_by": paid_by,
         "description": description,
         "amount": amount,
+        "submitter": submitter,
     }
 
     def fail(msg: str):
         return render(request, "form.html", today=date.today().isoformat(), values=values, error=msg)
+
+    if not code_remembered(request):
+        if not hmac.compare_digest(access_code.strip().encode(), config.ACCESS_CODE.encode()):
+            await asyncio.sleep(1)  # slow down guessing
+            return fail("That access code isn't right.")
+        request.session["code_ok"] = _code_fingerprint()
+
+    if user:
+        submitter_id, submitter_name = user["id"], user["name"]
+    else:
+        submitter_id, submitter_name = "", submitter.strip()[:80]
+        if not submitter_name:
+            return fail("Fill in your name.")
 
     paid_by, description, amount = paid_by.strip(), description.strip(), amount.strip().lstrip("€$£")
     if not paid_by or not description:
@@ -202,8 +240,8 @@ async def submit(
             paid_by=paid_by,
             description=description,
             amount=amount,
-            submitter_id=user["id"],
-            submitter_name=user["name"],
+            submitter_id=submitter_id,
+            submitter_name=submitter_name,
             receipt_name=receipt.filename or "receipt.pdf",
             receipt_bytes=receipt_bytes,
             proof_name=proof.filename if proof_bytes else None,
@@ -216,12 +254,21 @@ async def submit(
     if bot.is_ready():
         await bot.post_receipt(receipt_id, receipt_bytes, receipt.filename or "receipt.pdf")
 
+    return RedirectResponse(f"/r/{db.get(receipt_id)['token']}?new=1", status_code=303)
+
+
+@app.get("/r/{token}", response_class=HTMLResponse)
+async def status_page(request: Request, token: str, new: int = 0):
+    row = db.by_token(token)
+    if row is None:
+        return render(request, "message.html", title="Not found", text="No receipt at this link.")
     return render(
         request,
-        "message.html",
-        title="Receipt submitted",
-        text=f"Receipt #{receipt_id} is waiting for approval. You'll get a Discord DM when it's decided.",
-        link=("/", "Submit another"),
+        "status.html",
+        r=row,
+        new=bool(new),
+        link=f"{config.PUBLIC_URL}/r/{token}",
+        dm=row["submitter_id"].isdigit(),
     )
 
 

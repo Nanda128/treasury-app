@@ -2,8 +2,9 @@
 {% block title %}{{ title }}{% endblock %}
 {% block body %}
 <div class="card">
-  <h1>{{ title }}</h1>
-  <p>{{ text }}</p>
-  {% if link %}<a class="btn" href="{{ link[0] }}">{{ link[1] }}</a>{% else %}<a class="btn" href="/">Back</a>{% endif %}
+    <h1>{{ title }}</h1>
+    <p>{{ text }}</p>
+    {% if link %}<a class="btn" href="{{ link[0] }}">{{ link[1] }}</a>{% else %}<a class="btn" href="/">Back</a>{% endif
+    %}
 </div>
 {% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Receipt #{{ r.id }}{% endblock %}
+{% block body %}
+<div class="card">
+    {% if new %}
+    <h1>Receipt submitted</h1>
+    <p>It's waiting for approval. {% if dm %}You'll get a Discord DM when it's decided.{% else %}Bookmark this page to
+        check on it later:{% endif %}</p>
+    {% if not dm %}<p><label for="status-link">Receipt status link</label><input id="status-link" type="text"
+                                                                                 value="{{ link }}" readonly
+                                                                                 onclick="this.select()"></p>{% endif %}
+    {% else %}
+    <h1>Receipt #{{ r.id }}</h1>
+    {% endif %}
+    <table>
+        <tr>
+            <th>Status</th>
+            <td class="status-{{ r.status }}">{{ {"pending": "Waiting for approval", "approved": "Approved", "denied":
+                "Denied"}[r.status] }}{% if r.decided_by %} by {{ r.decided_by }}{% endif %}
+            </td>
+        </tr>
+        {% if r.decision_note %}
+        <tr>
+            <th>Reason</th>
+            <td>{{ r.decision_note }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <th>Date of purchase</th>
+            <td>{{ r.purchase_date }}</td>
+        </tr>
+        <tr>
+            <th>Amount</th>
+            <td>{{ currency }}{{ r.amount }}</td>
+        </tr>
+        <tr>
+            <th>Paid by</th>
+            <td>{{ r.paid_by }}</td>
+        </tr>
+        <tr>
+            <th>For</th>
+            <td>{{ r.description }}</td>
+        </tr>
+        <tr>
+            <th>Proof of payment</th>
+            <td>{{ "Attached" if r.proof_path else "None" }}</td>
+        </tr>
+    </table>
+    <a class="btn" href="/">Submit another</a>
+</div>
+{% endblock %}

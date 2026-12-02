@@ -2,32 +2,44 @@
 {% block title %}New receipt{% endblock %}
 {% block body %}
 <form class="card" method="post" enctype="multipart/form-data">
-  <h1>Submit a receipt</h1>
-  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <h1>Submit a receipt</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-  <div class="row">
-    <div>
-      <label for="purchase_date">Date of purchase</label>
-      <input type="date" id="purchase_date" name="purchase_date" max="{{ today }}" value="{{ values.purchase_date or today }}" required>
+    {% if need_code %}
+    <label for="access_code">Access code <span class="hint">Ask the treasurer if you don't have it</span></label>
+    <input type="password" id="access_code" name="access_code" autocomplete="off" required>
+    {% endif %}
+    {% if not user %}
+    <label for="submitter">Your name</label>
+    <input type="text" id="submitter" name="submitter" maxlength="80" value="{{ values.submitter or '' }}" required>
+    {% endif %}
+
+    <div class="row">
+        <div>
+            <label for="purchase_date">Date of purchase</label>
+            <input type="date" id="purchase_date" name="purchase_date" max="{{ today }}"
+                   value="{{ values.purchase_date or today }}" required>
+        </div>
+        <div>
+            <label for="amount">Amount ({{ currency }})</label>
+            <input type="text" id="amount" name="amount" inputmode="decimal" pattern="\d+(\.\d{1,2})?"
+                   placeholder="12.50" value="{{ values.amount or '' }}" required>
+        </div>
     </div>
-    <div>
-      <label for="amount">Amount ({{ currency }})</label>
-      <input type="text" id="amount" name="amount" inputmode="decimal" pattern="\d+(\.\d{1,2})?" placeholder="12.50" value="{{ values.amount or '' }}" required>
-    </div>
-  </div>
 
-  <label for="paid_by">Who paid</label>
-  <input type="text" id="paid_by" name="paid_by" maxlength="80" value="{{ values.paid_by or user.name }}" required>
+    <label for="paid_by">Who paid</label>
+    <input type="text" id="paid_by" name="paid_by" maxlength="80"
+           value="{{ values.paid_by or (user.name if user else '') }}" required>
 
-  <label for="description">What was it for? <span class="hint">Reason for the payment</span></label>
-  <textarea id="description" name="description" maxlength="500" required>{{ values.description or '' }}</textarea>
+    <label for="description">What was it for? <span class="hint">Reason for the payment</span></label>
+    <textarea id="description" name="description" maxlength="500" required>{{ values.description or '' }}</textarea>
 
-  <label for="receipt">Receipt <span class="hint">PDF or photo, up to {{ max_mb }} MB</span></label>
-  <input type="file" id="receipt" name="receipt" accept=".pdf,image/*" required>
+    <label for="receipt">Receipt <span class="hint">PDF or photo, up to {{ max_mb }} MB</span></label>
+    <input type="file" id="receipt" name="receipt" accept=".pdf,image/*" required>
 
-  <label for="proof">Proof of payment <span class="hint">Optional, e.g. a bank statement screenshot</span></label>
-  <input type="file" id="proof" name="proof" accept=".pdf,image/*">
+    <label for="proof">Proof of payment <span class="hint">Optional, e.g. a bank statement screenshot</span></label>
+    <input type="file" id="proof" name="proof" accept=".pdf,image/*">
 
-  <button type="submit">Submit for approval</button>
+    <button type="submit">Submit for approval</button>
 </form>
 {% endblock %}

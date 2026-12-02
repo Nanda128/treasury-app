@@ -1,6 +1,7 @@
 """Receipt naming and the status-folder moves."""
 
 import re
+import secrets
 from datetime import date
 
 from . import config, db, nextcloud
@@ -29,17 +30,17 @@ def folder(status: str) -> str:
 
 
 async def store_new(
-    *,
-    purchase_date: date,
-    paid_by: str,
-    description: str,
-    amount: str,
-    submitter_id: str,
-    submitter_name: str,
-    receipt_name: str,
-    receipt_bytes: bytes,
-    proof_name: str | None,
-    proof_bytes: bytes | None,
+        *,
+        purchase_date: date,
+        paid_by: str,
+        description: str,
+        amount: str,
+        submitter_id: str,
+        submitter_name: str,
+        receipt_name: str,
+        receipt_bytes: bytes,
+        proof_name: str | None,
+        proof_bytes: bytes | None,
 ) -> int:
     """Upload the files to the pending folder and record the receipt. Returns its id."""
     dest = folder("pending")
@@ -66,6 +67,7 @@ async def store_new(
         submitter_name=submitter_name,
         receipt_path=f"{dest}/{receipt_file}",
         proof_path=proof_path,
+        token=secrets.token_urlsafe(16),
     )
 
 

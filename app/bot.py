@@ -23,7 +23,10 @@ def build_embed(row) -> discord.Embed:
     embed.add_field(name="Amount", value=f"{config.CURRENCY}{row['amount']}", inline=True)
     embed.add_field(name="Date of purchase", value=row["purchase_date"], inline=True)
     embed.add_field(name="Paid by", value=row["paid_by"], inline=True)
-    embed.add_field(name="Submitted by", value=f"<@{row['submitter_id']}>", inline=True)
+    submitter = (
+        f"<@{row['submitter_id']}>" if row["submitter_id"].isdigit() else row["submitter_name"]
+    )
+    embed.add_field(name="Submitted by", value=submitter, inline=True)
     embed.add_field(
         name="Proof of payment", value="Attached" if row["proof_path"] else "None", inline=True
     )
@@ -129,6 +132,8 @@ async def decide(interaction: discord.Interaction, receipt_id: int, status: str,
 
 
 async def notify_submitter(client: discord.Client, row) -> None:
+    if not row["submitter_id"].isdigit():
+        return  # not logged in with Discord, nobody to DM
     verb = "approved" if row["status"] == "approved" else "denied"
     text = (
         f"Your receipt #{row['id']} ({row['description'][:100]}, "

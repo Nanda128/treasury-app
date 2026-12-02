@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS receipts (
     discord_message_id TEXT,
     decided_by TEXT,
     decided_at TEXT,
-    decision_note TEXT
+    decision_note TEXT,
+    token TEXT
 );
 """
 
@@ -38,6 +39,10 @@ def _connect() -> sqlite3.Connection:
 def init() -> None:
     with closing(_connect()) as conn, conn:
         conn.executescript(SCHEMA)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(receipts)")}
+        if "token" not in columns:
+            conn.execute("ALTER TABLE receipts ADD COLUMN token TEXT")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS receipts_token ON receipts(token)")
 
 
 def now() -> str:
@@ -56,6 +61,11 @@ def insert(**fields) -> int:
 def get(receipt_id: int) -> sqlite3.Row | None:
     with closing(_connect()) as conn:
         return conn.execute("SELECT * FROM receipts WHERE id = ?", (receipt_id,)).fetchone()
+
+
+def by_token(token: str) -> sqlite3.Row | None:
+    with closing(_connect()) as conn:
+        return conn.execute("SELECT * FROM receipts WHERE token = ?", (token,)).fetchone()
 
 
 def update(receipt_id: int, **fields) -> None:

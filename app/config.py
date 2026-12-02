@@ -18,8 +18,16 @@ SECRET_KEY = _env("SECRET_KEY", "dev-only-insecure-key")
 CURRENCY = _env("CURRENCY", "€")
 MAX_UPLOAD_MB = _int("MAX_UPLOAD_MB", 20)
 DATA_DIR = _env("DATA_DIR", "/data")
-# Local testing only: skip Discord login and act as a fake user.
-AUTH_DISABLED = _env("AUTH_DISABLED", "false").lower() == "true"
+# Who can submit:
+#   code    - anyone with the link who enters ACCESS_CODE (no accounts)
+#   discord - log in with Discord; must be a member of DISCORD_GUILD_ID
+#   open    - anyone with the link (only for local testing)
+AUTH_MODE = _env("AUTH_MODE", "code").lower()
+ACCESS_CODE = _env("ACCESS_CODE")
+if AUTH_MODE not in {"code", "discord", "open"}:
+    raise SystemExit(f"AUTH_MODE must be code, discord or open (got {AUTH_MODE!r})")
+if AUTH_MODE == "code" and not ACCESS_CODE:
+    raise SystemExit("AUTH_MODE=code needs ACCESS_CODE to be set")
 
 # Nextcloud (WebDAV, using a dedicated user + app password)
 NEXTCLOUD_URL = _env("NEXTCLOUD_URL").rstrip("/")

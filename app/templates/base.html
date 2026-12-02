@@ -1,38 +1,176 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Receipts{% endblock %} · Treasury</title>
-  <style>
-    :root { --bg:#f6f7f9; --card:#fff; --text:#1c1f24; --muted:#606770; --line:#d9dde3; --accent:#3b5bdb; --bad:#c92a2a; --good:#2b8a3e; --warn:#b07d00; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#15171a; --card:#1e2125; --text:#e8eaed; --muted:#9aa0a6; --line:#33373d; --accent:#7c94f5; --bad:#ff6b6b; --good:#51cf66; --warn:#fcc419; } }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    header { display:flex; justify-content:space-between; align-items:center; max-width:640px; margin:0 auto; padding:16px; }
-    header a { color:var(--muted); text-decoration:none; margin-left:12px; }
-    main { max-width:640px; margin:0 auto 48px; padding:0 16px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; }
-    h1 { font-size:1.4rem; margin:0 0 16px; }
-    label { display:block; font-weight:600; margin:16px 0 6px; }
-    .hint { font-weight:400; color:var(--muted); font-size:.9rem; }
-    input, textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
-    textarea { min-height:80px; resize:vertical; }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    @media (max-width:480px) { .row { grid-template-columns:1fr; } }
-    button, .btn { display:inline-block; margin-top:24px; padding:12px 20px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
-    .error { background:color-mix(in srgb, var(--bad) 12%, transparent); color:var(--bad); padding:10px 12px; border-radius:8px; }
-    table { width:100%; border-collapse:collapse; }
-    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    .status-pending { color:var(--warn); } .status-approved { color:var(--good); } .status-denied { color:var(--bad); }
-    .muted { color:var(--muted); }
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Receipts{% endblock %} · Treasury</title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --card: #fff;
+            --text: #1c1f24;
+            --muted: #606770;
+            --line: #d9dde3;
+            --accent: #3b5bdb;
+            --bad: #c92a2a;
+            --good: #2b8a3e;
+            --warn: #b07d00;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #15171a;
+                --card: #1e2125;
+                --text: #e8eaed;
+                --muted: #9aa0a6;
+                --line: #33373d;
+                --accent: #7c94f5;
+                --bad: #ff6b6b;
+                --good: #51cf66;
+                --warn: #fcc419;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        header a {
+            color: var(--muted);
+            text-decoration: none;
+            margin-left: 12px;
+        }
+
+        main {
+            max-width: 640px;
+            margin: 0 auto 48px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin: 0 0 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 16px 0 6px;
+        }
+
+        .hint {
+            font-weight: 400;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .row {
+                grid-template-columns:1fr;
+            }
+        }
+
+        button, .btn {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .error {
+            background: color-mix(in srgb, var(--bad) 12%, transparent);
+            color: var(--bad);
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        .status-pending {
+            color: var(--warn);
+        }
+
+        .status-approved {
+            color: var(--good);
+        }
+
+        .status-denied {
+            color: var(--bad);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+    </style>
 </head>
 <body>
-  <header>
+<header>
     <strong>Treasury receipts</strong>
-    {% if user %}<nav><a href="/">New</a><a href="/mine">My receipts</a><a href="/logout">Log out</a></nav>{% endif %}
-  </header>
-  <main>{% block body %}{% endblock %}</main>
+    {% if user %}
+    <nav><a href="/">New</a><a href="/mine">My receipts</a><a href="/logout">Log out</a></nav>
+    {% endif %}
+</header>
+<main>{% block body %}{% endblock %}</main>
 </body>
 </html>
